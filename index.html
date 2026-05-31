@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>김유영 — SOC 보안관제 포트폴리오</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&family=Noto+Sans+KR:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    /* ============================
+       RESET & VARIABLES
+    ============================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --white:    #ffffff;
+      --off:      #fafaf9;
+      --black:    #0c0c0c;
+      --gray-100: #f4f4f3;
+      --gray-200: #e5e5e3;
+      --gray-300: #d0d0ce;
+      --gray-400: #a0a09e;
+      --gray-500: #7a7a78;
+      --gray-600: #545452;
+      --navy:     #1a2640;
+      --blue:     #2457c5;
+      --cyan:     #0891b2;
+      --green:    #10b981;
+      --red:      #dc2626;
+      --amber:    #d97706;
+
+      --font-serif: 'DM Serif Display', 'Cormorant Garamond', Georgia, serif;
+      --font-sans:  'Noto Sans KR', 'Inter', sans-serif;
+      --font-mono:  'JetBrains Mono', 'Courier New', monospace;
+
+      --max-w: 1240px;
+      --pad-x: clamp(28px, 6vw, 80px);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--white);
+      color: var(--black);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection { background: var(--black); color: var(--white); }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--white); }
+    ::-webkit-scrollbar-thumb { background: var(--gray-300); }
+
+    /* ============================
+       NAVIGATION (Archive style)
+    ============================ */
+    nav {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 200;
+      height: 60px;
+      padding: 0 var(--pad-x);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      background: rgba(255,255,255,0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--gray-200);
+      transition: background 0.3s;
+    }
+
+    .nav-left, .nav-right {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+    }
+    .nav-right { justify-content: flex-end; align-items: center; }
+
+    nav a {
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 400;
+      color: var(--gray-500);
+      letter-spacing: 0.2px;
+      transition: color 0.2s;
+      position: relative;
+    }
+    nav a:hover { color: var(--black); }
+
+    .nav-logo {
+      text-align: center;
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      color: var(--black);
+      text-decoration: none;
+      letter-spacing: -0.2px;
+    }
+
+    .nav-year {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--gray-400);
+      letter-spacing: 0.5px;
+    }
+
+    .nav-live {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--green);
+    }
+
+    .pulse {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse-anim 2s ease-in-out infinite;
+    }
+    @keyframes pulse-anim {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    /* Mobile hamburger */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .hamburger span {
+      display: block; width: 22px; height: 1.5px;
+      background: var(--black);
+      transition: all 0.3s;
+    }
+
+    /* ============================
+       HERO (Editorial scatter)
+    ============================ */
+    #hero {
+      min-height: 100vh;
+      padding: 60px var(--pad-x) 0;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hero-inner {
+      flex: 1;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      width: 100%;
+      position: relative;
+    }
+
+    /* Scattered layout */
+    .hero-scatter {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: calc(100vh - 120px);
+      padding-top: 40px;
+      gap: 0;
+      position: relative;
+    }
+
+    /* LEFT */
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-right: 40px;
+      padding-bottom: 60px;
+    }
+
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--gray-400);
+      text-transform: uppercase;
+      letter-spacing: 2.5px;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      display: inline-block;
+      width: 18px; height: 1px;
+      background: var(--gray-300);
+    }
+
+    .hero-name {
+      font-family: var(--font-serif);
+      font-size: clamp(3.6rem, 7.5vw, 7.5rem);
+      line-height: 0.88;
+      color: var(--black);
+      letter-spacing: -3px;
+      margin-bottom: 20px;
+    }
+
+    .hero-name-en {
+      display: block;
+      font-family: var(--font-serif);
+      font-size: 0.28em;
+      font-style: italic;
+      color: var(--gray-300);
+      letter-spacing: 0px;
+      margin-top: 10px;
+      line-height: 1;
+    }
+
+    .hero-role {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--black);
+      padding: 7px 16px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--black);
+      letter-spacing: 0.3px;
+      margin-bottom: 32px;
+      width: fit-content;
+    }
+
+    .hero-desc {
+      font-size: 0.88rem;
+      color: var(--gray-500);
+      line-height: 1.9;
+      max-width: 380px;
+      margin-bottom: 40px;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn-primary {
+      display: inline-block;
+      padding: 11px 26px;
+      background: var(--black);
+      color: var(--white);
+      font-size: 0.8rem;
+      font-weight: 500;
+      text-decoration: none;
+      letter-spacing: 0.2px;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .btn-primary:hover { background: var(--navy); transform: translateY(-1px); }
+
+    .btn-ghost {
+      display: inline-block;
+      padding: 11px 26px;
+      border: 1px solid var(--gray-300);
+      color: var(--gray-500);
+      font-size: 0.8rem;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .btn-ghost:hover { border-color: var(--black); color: var(--black); }
+
+    /* RIGHT — editorial scatter */
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+      padding-left: 20px;
+      padding-bottom: 60px;
+      position: relative;
+    }
+
+    /* Big italic keyword (Archive style float text) */
+    .hero-keyword {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(1.6rem, 3.5vw, 3.2rem);
+      color: var(--gray-200);
+      align-self: flex-end;
+      letter-spacing: -1px;
+      line-height: 1;
+      user-select: none;
+    }
+
+    /* Terminal card */
+    .terminal-card {
+      background: #111827;
+      border-radius: 6px;
+      overflow: hidden;
+      max-width: 400px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.15);
+    }
+
+    .term-bar {
+      background: #0d1117;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .term-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .term-dot.r { background: #ff5f57; }
+    .term-dot.y { background: #ffbd2e; }
+    .term-dot.g { background: #28c840; }
+
+    .term-title {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: rgba(255,255,255,0.25);
+      letter-spacing: 0.5px;
+    }
+
+    .term-body {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .log-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      line-height: 1.4;
+    }
+
+    .log-time { color: rgba(255,255,255,0.22); flex-shrink: 0; }
+
+    .log-badge {
+      flex-shrink: 0;
+      font-size: 0.58rem;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 2px;
+      line-height: 1.4;
+    }
+    .log-badge.crit { background: rgba(220,38,38,0.18); color: #f87171; }
+    .log-badge.warn { background: rgba(217,119,6,0.18); color: #fbbf24; }
+    .log-badge.info { background: rgba(37,99,235,0.18); color: #60a5fa; }
+    .log-badge.ok   { background: rgba(16,185,129,0.18); color: #34d399; }
+
+    .log-msg { color: rgba(255,255,255,0.65); }
+    .log-msg strong { color: rgba(255,255,255,0.9); font-weight: 500; }
+
+    /* Stat bar under terminal */
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      max-width: 400px;
+      gap: 1px;
+      background: var(--gray-200);
+      border: 1px solid var(--gray-200);
+    }
+
+    .h-stat {
+      background: var(--white);
+      padding: 14px 10px;
+      text-align: center;
+    }
+    .h-stat-num {
+      font-family: var(--font-serif);
+      font-size: 1.7rem;
+      color: var(--black);
+      display: block;
+      line-height: 1;
+    }
+    .h-stat-label {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      color: var(--gray-400);
+      margin-top: 4px;
+      letter-spacing: 0.3px;
+    }
+
+    /* Bottom stripe */
+    .hero-stripe {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      width: 100%;
+      padding: 20px 0 24px;
+      border-top: 1px solid var(--gray-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stripe-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--gray-400);
+    }
+    .stripe-sep { color: var(--gray-300); }
+
+    .stripe-scroll {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--gray-400);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: bounce-down 2s ease-in-out infinite;
+    }
+    @keyframes bounce-down {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(4px); }
+    }
+
+    /* ============================
+       SECTION BASE
+    ============================ */
+    .section-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--gray-400);
+      text-transform: uppercase;
+      letter-spacing: 2.5px;
+      margin-bottom: 48px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .section-eyebrow::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--gray-200);
+    }
+
+    /* ============================
+       ABOUT
+    ============================ */
+    #about {
+      padding: 120px var(--pad-x);
+      border-top: 1px solid var(--gray-200);
+    }
+    .about-inner { max-width: var(--max-w); margin: 0 auto; }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+
+    /* Left: statement */
+    .about-statement {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 3.5vw, 3.2rem);
+      line-height: 1.2;
+      color: var(--black);
+      letter-spacing: -1px;
+    }
+    .about-statement em {
+      font-style: italic;
+      color: var(--gray-300);
+    }
+
+    .about-year-tag {
+      margin-top: 24px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--gray-400);
+    }
+
+    /* Right: text + info */
+    .welcome-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--gray-400);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 20px;
+    }
+
+    .about-text p {
+      font-size: 0.9rem;
+      color: var(--gray-500);
+      line-height: 1.95;
+      margin-bottom: 16px;
+    }
+    .about-text strong { color: var(--black); font-weight: 600; }
+
+    .info-table {
+      margin-top: 40px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .info-cell {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--gray-200);
+    }
+    .info-cell:nth-child(odd) { padding-right: 20px; }
+    .info-label {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      color: var(--gray-400);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 3px;
+    }
+    .info-value {
+      font-size: 0.85rem;
+      color: var(--black);
+      font-weight: 500;
+    }
+
+    /* ============================
+       SKILLS
+    ============================ */
+    #skills {
+      padding: 120px var(--pad-x);
+      background: var(--off);
+      border-top: 1px solid var(--gray-200);
+      border-bottom: 1px solid var(--gray-200);
+    }
+    .skills-inner { max-width: var(--max-w); margin: 0 auto; }
+
+    .skills-head {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: end;
+      margin-bottom: 56px;
+    }
+    .skills-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.2rem, 4vw, 4rem);
+      line-height: 1;
+      letter-spacing: -1.5px;
+    }
+    .skills-title em { font-style: italic; color: var(--gray-300); }
+
+    .skills-subtitle {
+      font-size: 0.88rem;
+      color: var(--gray-500);
+      line-height: 1.9;
+    }
+
+    /* 3-column grid with borders */
+    .skills-table {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--gray-200);
+      border: 1px solid var(--gray-200);
+    }
+
+    .skill-col {
+      background: var(--white);
+      padding: 32px 28px 36px;
+      transition: background 0.25s;
+    }
+    .skill-col:hover { background: var(--gray-100); }
+
+    .skill-col-idx {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--gray-400);
+      margin-bottom: 14px;
+    }
+    .skill-col-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--black);
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--gray-200);
+      margin-bottom: 20px;
+      letter-spacing: -0.2px;
+    }
+
+    .skill-items {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .skill-items li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--gray-600);
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .skill-items li:last-child { border: none; padding-bottom: 0; }
+    .skill-items li::after {
+      content: '→';
+      font-size: 0.65rem;
+      color: var(--gray-300);
+    }
+
+    /* Mindset tags */
+    .mindset-row {
+      margin-top: 32px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .m-tag {
+      padding: 7px 15px;
+      border: 1px solid var(--gray-200);
+      font-size: 0.78rem;
+      color: var(--gray-600);
+      background: var(--white);
+      transition: all 0.2s;
+      cursor: default;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .m-tag:hover { border-color: var(--black); color: var(--black); }
+    .m-tag-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.5;
+      flex-shrink: 0;
+    }
+
+    /* ============================
+       PROJECTS
+    ============================ */
+    #projects {
+      padding: 120px var(--pad-x);
+      border-top: 1px solid var(--gray-200);
+    }
+    .projects-inner { max-width: var(--max-w); margin: 0 auto; }
+
+    .projects-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 56px;
+    }
+    .projects-big-title {
+      font-family: var(--font-serif);
+      font-size: clamp(3rem, 6vw, 6.5rem);
+      line-height: 0.9;
+      letter-spacing: -3px;
+      color: var(--black);
+    }
+    .projects-count-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--gray-400);
+      padding-bottom: 10px;
+      letter-spacing: 0.3px;
+    }
+
+    /* Accordion list */
+    .project-list { display: flex; flex-direction: column; }
+
+    .proj-item {
+      border-top: 1px solid var(--gray-200);
+    }
+    .proj-item:last-child { border-bottom: 1px solid var(--gray-200); }
+
+    .proj-row {
+      padding: 26px 0;
+      display: grid;
+      grid-template-columns: 72px 1fr auto auto;
+      gap: 20px;
+      align-items: center;
+      cursor: pointer;
+      transition: padding-left 0.35s ease;
+      user-select: none;
+    }
+    .proj-item:hover .proj-row { padding-left: 14px; }
+
+    .proj-num {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--gray-400);
+      letter-spacing: 0.5px;
+    }
+
+    .proj-title-block {}
+    .proj-name {
+      font-family: var(--font-serif);
+      font-size: clamp(1.1rem, 2.2vw, 1.7rem);
+      color: var(--black);
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .proj-final-badge {
+      font-family: var(--font-mono);
+      font-size: 0.55rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      background: var(--black);
+      color: var(--white);
+      border-radius: 2px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .proj-sub {
+      margin-top: 4px;
+      font-size: 0.78rem;
+      color: var(--gray-400);
+      letter-spacing: 0;
+    }
+
+    .proj-date {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--gray-400);
+      white-space: nowrap;
+    }
+
+    .proj-arrow-btn {
+      width: 34px; height: 34px;
+      border: 1px solid var(--gray-200);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gray-400);
+      font-size: 0.9rem;
+      transition: all 0.35s ease;
+      flex-shrink: 0;
+    }
+    .proj-item.open .proj-arrow-btn {
+      background: var(--black);
+      border-color: var(--black);
+      color: var(--white);
+      transform: rotate(45deg);
+    }
+
+    /* Accordion detail */
+    .proj-detail {
+      overflow: hidden;
+      max-height: 0;
+      transition: max-height 0.55s ease;
+    }
+    .proj-item.open .proj-detail { max-height: 900px; }
+
+    .proj-detail-inner {
+      padding: 0 0 44px 92px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+    }
+
+    .d-section-label {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--gray-400);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 12px;
+    }
+
+    .d-body {
+      font-size: 0.87rem;
+      color: var(--gray-500);
+      line-height: 1.85;
+      margin-bottom: 22px;
+    }
+
+    .tech-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tech-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      padding: 4px 10px;
+      background: var(--gray-100);
+      border: 1px solid var(--gray-200);
+      color: var(--gray-600);
+    }
+
+    .d-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .d-stat {
+      background: var(--gray-100);
+      padding: 14px 10px;
+      text-align: center;
+    }
+    .d-stat-num {
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      color: var(--black);
+      display: block;
+      line-height: 1;
+    }
+    .d-stat-lbl {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      color: var(--gray-400);
+      margin-top: 4px;
+      letter-spacing: 0.3px;
+    }
+
+    .d-list { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+    .d-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.84rem;
+      color: var(--gray-500);
+      line-height: 1.6;
+    }
+    .d-list li::before {
+      content: '—';
+      color: var(--gray-300);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .role-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .role-pill {
+      padding: 5px 12px;
+      border: 1px solid var(--gray-200);
+      font-size: 0.76rem;
+      color: var(--gray-600);
+    }
+
+    /* ============================
+       CONTACT
+    ============================ */
+    #contact {
+      background: var(--black);
+      color: var(--white);
+      padding: 120px var(--pad-x);
+    }
+    .contact-inner { max-width: var(--max-w); margin: 0 auto; }
+
+    .contact-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: rgba(255,255,255,0.25);
+      text-transform: uppercase;
+      letter-spacing: 2.5px;
+      margin-bottom: 48px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .contact-eyebrow::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(255,255,255,0.08);
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: end;
+    }
+
+    .contact-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.5rem, 5vw, 5.5rem);
+      line-height: 1;
+      letter-spacing: -2px;
+    }
+    .contact-title em { font-style: italic; color: rgba(255,255,255,0.2); }
+
+    .contact-note {
+      margin-top: 24px;
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.35);
+      line-height: 1.8;
+    }
+
+    .contact-links { display: flex; flex-direction: column; }
+    .c-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      transition: padding-left 0.3s;
+      cursor: pointer;
+    }
+    .c-link:first-child { border-top: 1px solid rgba(255,255,255,0.08); }
+    .c-link:hover { padding-left: 14px; }
+
+    .c-link-label {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      color: rgba(255,255,255,0.3);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 4px;
+    }
+    .c-link-value {
+      font-size: 0.92rem;
+      color: rgba(255,255,255,0.85);
+      font-weight: 500;
+    }
+    .c-arrow {
+      color: rgba(255,255,255,0.2);
+      font-size: 1rem;
+      transition: transform 0.25s, color 0.25s;
+    }
+    .c-link:hover .c-arrow { transform: translate(4px, -4px); color: rgba(255,255,255,0.7); }
+
+    /* ============================
+       FOOTER
+    ============================ */
+    footer {
+      background: #080808;
+      border-top: 1px solid rgba(255,255,255,0.04);
+      padding: 22px var(--pad-x);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .footer-copy {
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      color: rgba(255,255,255,0.15);
+    }
+    .footer-logo {
+      font-family: var(--font-serif);
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.2);
+    }
+
+    /* ============================
+       SCROLL REVEAL
+    ============================ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+    .reveal.in { opacity: 1; transform: none; }
+
+    /* ============================
+       RESPONSIVE
+    ============================ */
+    @media (max-width: 960px) {
+      .hero-scatter { grid-template-columns: 1fr; min-height: auto; }
+      .hero-left { padding-right: 0; padding-bottom: 40px; }
+      .hero-right { padding-left: 0; padding-bottom: 60px; }
+      .hero-keyword { display: none; }
+      .about-grid { grid-template-columns: 1fr; gap: 48px; }
+      .skills-head { grid-template-columns: 1fr; gap: 20px; }
+      .skills-table { grid-template-columns: 1fr; }
+      .proj-detail-inner { padding-left: 0; grid-template-columns: 1fr; gap: 28px; }
+      .proj-date { display: none; }
+      .contact-grid { grid-template-columns: 1fr; gap: 48px; }
+      .nav-left { display: none; }
+      .hamburger { display: flex; }
+      nav { grid-template-columns: auto 1fr auto; }
+    }
+
+    @media (max-width: 620px) {
+      :root { --pad-x: 24px; }
+      .hero-name { font-size: 3.2rem; letter-spacing: -2px; }
+      .hero-stats { display: none; }
+      .projects-big-title { font-size: 2.8rem; letter-spacing: -1.5px; }
+      .proj-row { grid-template-columns: 48px 1fr auto; gap: 12px; }
+      .info-table { grid-template-columns: 1fr; }
+      .d-stat-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ======== NAVIGATION ======== -->
+<nav id="navbar">
+  <ul class="nav-left">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Works</a></li>
+  </ul>
+
+  <a href="#hero" class="nav-logo">김유영.</a>
+
+  <ul class="nav-right">
+    <li>
+      <div class="nav-live">
+        <span class="pulse"></span>Available
+      </div>
+    </li>
+    <li><a href="#contact">Contact</a></li>
+    <li><span class="nav-year">(2026)</span></li>
+  </ul>
+
+  <div class="hamburger" id="hamburger" aria-label="메뉴">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- Mobile nav drawer -->
+<div id="mobile-nav" style="
+  display:none; position:fixed; top:60px; left:0; right:0; z-index:199;
+  background:rgba(255,255,255,0.97); backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--gray-200);
+  padding:24px var(--pad-x); flex-direction:column; gap:20px;">
+  <a href="#about" style="font-size:0.88rem;color:var(--gray-600);text-decoration:none;" onclick="closeMobile()">About</a>
+  <a href="#skills" style="font-size:0.88rem;color:var(--gray-600);text-decoration:none;" onclick="closeMobile()">Skills</a>
+  <a href="#projects" style="font-size:0.88rem;color:var(--gray-600);text-decoration:none;" onclick="closeMobile()">Works</a>
+  <a href="#contact" style="font-size:0.88rem;color:var(--gray-600);text-decoration:none;" onclick="closeMobile()">Contact</a>
+</div>
+
+<!-- ======== HERO ======== -->
+<section id="hero">
+  <div class="hero-inner">
+    <div class="hero-scatter">
+
+      <!-- Left -->
+      <div class="hero-left">
+        <div class="hero-eyebrow">SOC · 보안관제 분석가 · Portfolio</div>
+
+        <h1 class="hero-name">
+          김유영
+          <span class="hero-name-en">KIM YUYEUNG</span>
+        </h1>
+
+        <div class="hero-role">
+          <span class="pulse"></span>
+          Security Operations Center Analyst
+        </div>
+
+        <p class="hero-desc">
+          수많은 로그 속에서 위협의 흔적을 찾아내는<br>
+          보안관제 직무를 준비해왔습니다.<br>
+          SK쉴더스 루키즈 28기 · Splunk · Snort · WAF
+        </p>
+
+        <div class="hero-cta">
+          <a href="#projects" class="btn-primary">Works 보기</a>
+          <a href="#contact" class="btn-ghost">연락하기</a>
+        </div>
+      </div>
+
+      <!-- Right: editorial scatter -->
+      <div class="hero-right reveal">
+        <div class="hero-keyword">Analysis.</div>
+
+        <div class="terminal-card">
+          <div class="term-bar">
+            <div class="term-dot r"></div>
+            <div class="term-dot y"></div>
+            <div class="term-dot g"></div>
+            <span class="term-title">splunk-siem · live feed</span>
+          </div>
+          <div class="term-body">
+            <div class="log-row">
+              <span class="log-time">21:58:57</span>
+              <span class="log-badge crit">CRIT</span>
+              <span class="log-msg"><strong>SQL Injection</strong> — /api/auth/login · src 10.44.44.44</span>
+            </div>
+            <div class="log-row">
+              <span class="log-time">21:59:04</span>
+              <span class="log-badge warn">WARN</span>
+              <span class="log-msg"><strong>Brute force</strong> — 147 POST / 60s detected</span>
+            </div>
+            <div class="log-row">
+              <span class="log-time">21:59:11</span>
+              <span class="log-badge info">INFO</span>
+              <span class="log-msg">WAF blocked <strong>XSS payload</strong> · rule #942100</span>
+            </div>
+            <div class="log-row">
+              <span class="log-time">21:59:18</span>
+              <span class="log-badge ok">OK</span>
+              <span class="log-msg"><strong>SSRF probe</strong> mitigated · Snort rule matched</span>
+            </div>
+            <div class="log-row">
+              <span class="log-time">21:59:26</span>
+              <span class="log-badge crit">CRIT</span>
+              <span class="log-msg">ET POLICY <strong>Web Crawl</strong> detected — response</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-stats">
+          <div class="h-stat">
+            <span class="h-stat-num" id="c-proj">0</span>
+            <div class="h-stat-label">Projects</div>
+          </div>
+          <div class="h-stat">
+            <span class="h-stat-num" id="c-vuln">0</span>
+            <div class="h-stat-label">Vulns Found</div>
+          </div>
+          <div class="h-stat">
+            <span class="h-stat-num" id="c-scen">0</span>
+            <div class="h-stat-label">Scenarios</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom stripe -->
+  <div class="hero-stripe">
+    <div class="stripe-left">
+      <span class="pulse"></span>
+      Available for Security Roles
+      <span class="stripe-sep">·</span>
+      서울시 송파구
+      <span class="stripe-sep">·</span>
+      yyglory@naver.com
+    </div>
+    <div class="stripe-scroll">
+      Scroll ↓
+    </div>
+  </div>
+</section>
+
+<!-- ======== ABOUT ======== -->
+<section id="about">
+  <div class="about-inner">
+    <div class="section-eyebrow">About Me</div>
+
+    <div class="about-grid">
+      <!-- Statement -->
+      <div class="reveal">
+        <div class="about-statement">
+          작은 로그<br>
+          하나도<br>
+          <em>놓치지 않는</em><br>
+          분석가입니다.
+        </div>
+        <div class="about-year-tag">(SK쉴더스 루키즈 28기)</div>
+      </div>
+
+      <!-- Text + info -->
+      <div class="reveal" style="transition-delay:.12s">
+        <div class="welcome-label">WELCOME</div>
+        <div class="about-text">
+          <p>
+            수많은 로그 속에서 위협의 흔적을 찾아내는 보안관제 직무에 매력을 느껴 이 길을 준비하게 되었습니다.
+          </p>
+          <p>
+            서비스직 근무 당시 현장의 문제를 그냥 지나치지 않고 직접 개선안을 찾아 해결했던 경험이 있습니다.
+            이러한 능동적인 태도를 바탕으로 보안 위협을 탐지하는 역량을 키워왔으며, 데이터 라벨링 업무를 통해
+            아주 미세한 이상 징후도 포착해내는 꼼꼼한 습관을 길렀습니다.
+          </p>
+          <p>
+            특히 <strong>SK쉴더스 루키즈 최종 실무 프로젝트</strong>를 통해 Splunk, Snort, WAF 등
+            다양한 보안 장비에서 발생하는 로그를 심층 분석하고, 위협 대응 보고서를 작성하며 프로젝트를 마쳤습니다.
+            어떤 로그든 가볍게 넘기지 않고 끝까지 확인하며, 팀과 함께 성장하는 구성원이 되겠습니다.
+          </p>
+        </div>
+
+        <div class="info-table">
+          <div class="info-cell">
+            <div class="info-label">Location</div>
+            <div class="info-value">서울시 송파구 마천로</div>
+          </div>
+          <div class="info-cell">
+            <div class="info-label">Phone</div>
+            <div class="info-value">010-7147-7291</div>
+          </div>
+          <div class="info-cell">
+            <div class="info-label">Email</div>
+            <div class="info-value">yyglory@naver.com</div>
+          </div>
+          <div class="info-cell">
+            <div class="info-label">Education</div>
+            <div class="info-value">SK쉴더스 루키즈 28기</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== SKILLS ======== -->
+<section id="skills">
+  <div class="skills-inner">
+    <div class="section-eyebrow">Skills &amp; Expertise</div>
+
+    <div class="skills-head">
+      <div class="skills-title reveal">
+        보안관제를<br>위한<br><em>기술 스택.</em>
+      </div>
+      <div class="skills-subtitle reveal" style="transition-delay:.12s">
+        보안 장비 운영부터 웹 개발, 데이터 분석까지 —<br>
+        관제 업무에 필요한 다양한 역량을 보유합니다.<br>
+        이벤트 → 시간대 → 장비 순의 체계적 분석을 지향합니다.
+      </div>
+    </div>
+
+    <div class="skills-table reveal">
+      <div class="skill-col">
+        <div class="skill-col-idx">01</div>
+        <div class="skill-col-title">보안관제 / SOC</div>
+        <ul class="skill-items">
+          <li>Splunk SIEM</li>
+          <li>Snort IPS</li>
+          <li>WAF · ModSecurity</li>
+          <li>pfSense Firewall</li>
+          <li>로그 분석 · 상관분석</li>
+          <li>침해대응 보고서 작성</li>
+          <li>위협 헌팅</li>
+        </ul>
+      </div>
+      <div class="skill-col">
+        <div class="skill-col-idx">02</div>
+        <div class="skill-col-title">개발 / Development</div>
+        <ul class="skill-items">
+          <li>Node.js</li>
+          <li>Spring Boot · Java</li>
+          <li>HTML / CSS / JavaScript</li>
+          <li>MariaDB</li>
+          <li>AWS EC2 · Nginx</li>
+          <li>취약점 진단</li>
+          <li>바이브 코딩</li>
+        </ul>
+      </div>
+      <div class="skill-col">
+        <div class="skill-col-idx">03</div>
+        <div class="skill-col-title">데이터 / Analysis</div>
+        <ul class="skill-items">
+          <li>Python</li>
+          <li>pandas · matplotlib</li>
+          <li>Seaborn · Streamlit</li>
+          <li>데이터 전처리</li>
+          <li>공공데이터 분석</li>
+          <li>시각화 대시보드</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mindset-row reveal">
+      <div class="m-tag"><span class="m-tag-dot"></span>꼼꼼한 로그 분석</div>
+      <div class="m-tag"><span class="m-tag-dot"></span>능동적 문제해결</div>
+      <div class="m-tag"><span class="m-tag-dot"></span>위협 보고서 작성</div>
+      <div class="m-tag"><span class="m-tag-dot"></span>네트워크 흐름 이해</div>
+      <div class="m-tag"><span class="m-tag-dot"></span>팀 협업 · 소통</div>
+      <div class="m-tag"><span class="m-tag-dot"></span>데이터 기반 사고</div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== PROJECTS ======== -->
+<section id="projects">
+  <div class="projects-inner">
+    <div class="section-eyebrow">Projects</div>
+
+    <div class="projects-top">
+      <div class="projects-big-title reveal">Works.</div>
+      <div class="projects-count-tag">(3 Projects · 2025—2026)</div>
+    </div>
+
+    <div class="project-list">
+
+      <!-- ── 01 ── -->
+      <div class="proj-item reveal" id="proj-1">
+        <div class="proj-row" onclick="toggleProj('proj-1')">
+          <div class="proj-num">01</div>
+          <div class="proj-title-block">
+            <div class="proj-name">환경 스트레스 요인 기반 범죄 데이터 분석</div>
+            <div class="proj-sub">도시 대기오염 × 범죄율 상관관계 · Python · 6조 4인</div>
+          </div>
+          <div class="proj-date">2025.11</div>
+          <div class="proj-arrow-btn">↗</div>
+        </div>
+        <div class="proj-detail">
+          <div class="proj-detail-inner">
+            <div>
+              <div class="d-section-label">프로젝트 개요</div>
+              <p class="d-body">
+                대기오염(SO₂, NO₂, PM2.5)이 도시 범죄율에 미치는 영향을 공공데이터 기반으로 검증한
+                데이터 분석 프로젝트입니다. 5일간 기획서 작성부터 데이터 전처리, 시각화까지
+                전 과정을 담당했습니다.
+              </p>
+              <div class="d-section-label">사용 기술</div>
+              <div class="tech-tags">
+                <span class="tech-tag">Python</span>
+                <span class="tech-tag">pandas</span>
+                <span class="tech-tag">matplotlib</span>
+                <span class="tech-tag">Seaborn</span>
+                <span class="tech-tag">Streamlit</span>
+              </div>
+            </div>
+            <div>
+              <div class="d-section-label">핵심 성과</div>
+              <div class="d-stat-grid">
+                <div class="d-stat">
+                  <span class="d-stat-num">0.27</span>
+                  <div class="d-stat-lbl">Max r-value</div>
+                </div>
+                <div class="d-stat">
+                  <span class="d-stat-num">4명</span>
+                  <div class="d-stat-lbl">Team Size</div>
+                </div>
+                <div class="d-stat">
+                  <span class="d-stat-num">5일</span>
+                  <div class="d-stat-lbl">Duration</div>
+                </div>
+              </div>
+              <div class="d-section-label">역할 및 성과</div>
+              <ul class="d-list">
+                <li>기획서 작성, 데이터 전처리, 시각화 담당</li>
+                <li>도시 유형별(교통·복합 오염·산업·청정) 범죄지수 시각화</li>
+                <li>최대 r = 0.27 — COVID-19 외부 변수 미보정 한계 분석</li>
+                <li>공공데이터 수집·분석·시각화 역량 향상</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 02 ── -->
+      <div class="proj-item reveal" style="transition-delay:.1s" id="proj-2">
+        <div class="proj-row" onclick="toggleProj('proj-2')">
+          <div class="proj-num">02</div>
+          <div class="proj-title-block">
+            <div class="proj-name">취약한 학원 관리 플랫폼 구축 및 보안 진단</div>
+            <div class="proj-sub">Winning 공돌이 Academy · Spring Boot · AWS EC2 · 10조 5인</div>
+          </div>
+          <div class="proj-date">2025.12—2026.01</div>
+          <div class="proj-arrow-btn">↗</div>
+        </div>
+        <div class="proj-detail">
+          <div class="proj-detail-inner">
+            <div>
+              <div class="d-section-label">프로젝트 개요</div>
+              <p class="d-body">
+                취약점을 의도적으로 삽입한 학원 관리 플랫폼을 직접 구축한 후 보안 취약점 진단을 수행했습니다.
+                웹 애플리케이션 구축과 취약점 진단을 모두 담당하여 공격자·방어자 관점을 동시에 경험했습니다.
+              </p>
+              <div class="d-section-label">사용 기술</div>
+              <div class="tech-tags">
+                <span class="tech-tag">Spring Boot</span>
+                <span class="tech-tag">Java</span>
+                <span class="tech-tag">MariaDB</span>
+                <span class="tech-tag">HTML/CSS</span>
+                <span class="tech-tag">AWS EC2</span>
+                <span class="tech-tag">Nginx</span>
+              </div>
+            </div>
+            <div>
+              <div class="d-section-label">진단 결과</div>
+              <div class="d-stat-grid">
+                <div class="d-stat">
+                  <span class="d-stat-num">24개</span>
+                  <div class="d-stat-lbl">취약점 발견</div>
+                </div>
+                <div class="d-stat">
+                  <span class="d-stat-num">60%</span>
+                  <div class="d-stat-lbl">발견율</div>
+                </div>
+                <div class="d-stat">
+                  <span class="d-stat-num">33%</span>
+                  <div class="d-stat-lbl">위험 등급</div>
+                </div>
+              </div>
+              <div class="d-section-label">주요 발견 취약점</div>
+              <ul class="d-list">
+                <li>SQL Injection (CVSS 6.8 · Critical) — Prepared Statement 조치</li>
+                <li>SSRF — URL 화이트리스트·내부 IP 차단 적용</li>
+                <li>비즈니스 로직 취약점 수동 진단 수행</li>
+                <li>웹 구축 + 취약점 진단 역량 동시 향상</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 03 ── -->
+      <div class="proj-item reveal" style="transition-delay:.2s" id="proj-3">
+        <div class="proj-row" onclick="toggleProj('proj-3')">
+          <div class="proj-num">03</div>
+          <div class="proj-title-block">
+            <div class="proj-name">
+              SOCix 보안관제 프로젝트
+              <span class="proj-final-badge">Final</span>
+            </div>
+            <div class="proj-sub">가상 인프라 구축 · SIEM 구성 · 탐지/분석/대응 · 2조 6인</div>
+          </div>
+          <div class="proj-date">2026.02—04</div>
+          <div class="proj-arrow-btn">↗</div>
+        </div>
+        <div class="proj-detail">
+          <div class="proj-detail-inner">
+            <div>
+              <div class="d-section-label">프로젝트 개요</div>
+              <p class="d-body">
+                실무와 유사한 가상 인프라를 직접 구축하고, KISA 기반 21개 취약점을 포함한
+                CLOAK 쇼핑몰을 단독으로 개발했습니다. Splunk SIEM 로그 파싱·대시보드 구성,
+                3개 공격 시나리오 기반 탐지·분석·보고서 작성을 수행했으며,
+                AI를 활용한 Snort 룰 고도화로 미탐을 감소시켰습니다.
+              </p>
+              <div class="d-section-label">사용 기술</div>
+              <div class="tech-tags">
+                <span class="tech-tag">Node.js</span>
+                <span class="tech-tag">MariaDB</span>
+                <span class="tech-tag">Splunk</span>
+                <span class="tech-tag">Snort IPS</span>
+                <span class="tech-tag">pfSense FW</span>
+                <span class="tech-tag">WAF · ModSecurity</span>
+                <span class="tech-tag">HTML/CSS/JS</span>
+              </div>
+              <div class="d-section-label" style="margin-top:20px">담당 역할</div>
+              <div class="role-tags">
+                <span class="role-pill">WEB/DB 구축</span>
+                <span class="role-pill">로그 분석</span>
+                <span class="role-pill">보고서 작성</span>
+                <span class="role-pill">PPT 제작</span>
+                <span class="role-pill">시나리오 영상 편집</span>
+              </div>
+            </div>
+            <div>
+              <div class="d-section-label">핵심 성과</div>
+              <div class="d-stat-grid">
+                <div class="d-stat">
+                  <span class="d-stat-num">21</span>
+                  <div class="d-stat-lbl">KISA 취약점</div>
+                </div>
+                <div class="d-stat">
+                  <span class="d-stat-num">3</span>
+                  <div class="d-stat-lbl">공격 시나리오</div>
+                </div>
+                <div class="d-stat">
+                  <span class="d-stat-num">2M+</span>
+                  <div class="d-stat-lbl">프로젝트 기간</div>
+                </div>
+              </div>
+              <div class="d-section-label">달성 사항</div>
+              <ul class="d-list">
+                <li>CLOAK 쇼핑몰 단독 구축 — 상품·결제·마이페이지·관리자</li>
+                <li>Splunk 로그 파싱·대시보드 — 다중 보안 장비 상관분석</li>
+                <li>XSS·파일 업로드 시나리오 탐지·분석·보고서 작성 완료</li>
+                <li>AI 활용 Snort 룰 고도화 → 미탐 감소·탐지율 향상</li>
+                <li>이벤트→시간대→장비 순 체계적 분석 절차 수립</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ======== CONTACT ======== -->
+<section id="contact">
+  <div class="contact-inner">
+    <div class="contact-eyebrow">Contact</div>
+
+    <div class="contact-grid">
+      <div class="reveal">
+        <div class="contact-title">
+          함께<br>이야기<em>해요.</em>
+        </div>
+        <p class="contact-note">
+          보안관제 직무에 대한 열정으로 달려왔습니다.<br>
+          언제든 편하게 연락 주세요.
+        </p>
+      </div>
+
+      <div class="contact-links reveal" style="transition-delay:.12s">
+        <div class="c-link">
+          <div>
+            <div class="c-link-label">Email</div>
+            <div class="c-link-value">yyglory@naver.com</div>
+          </div>
+          <span class="c-arrow">↗</span>
+        </div>
+        <div class="c-link">
+          <div>
+            <div class="c-link-label">Phone</div>
+            <div class="c-link-value">010-7147-7291</div>
+          </div>
+          <span class="c-arrow">↗</span>
+        </div>
+        <div class="c-link">
+          <div>
+            <div class="c-link-label">Location</div>
+            <div class="c-link-value">서울시 송파구 마천로</div>
+          </div>
+          <span class="c-arrow">↗</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span class="footer-copy">© 2026 김유영 · SOC Portfolio</span>
+  <span class="footer-logo">김유영.</span>
+</footer>
+
+
+<script>
+  /* ── Mobile nav ── */
+  const hamburger = document.getElementById('hamburger');
+  const mobileNav = document.getElementById('mobile-nav');
+  let mobileOpen = false;
+
+  hamburger.addEventListener('click', () => {
+    mobileOpen = !mobileOpen;
+    mobileNav.style.display = mobileOpen ? 'flex' : 'none';
+    const spans = hamburger.querySelectorAll('span');
+    if (mobileOpen) {
+      spans[0].style.transform = 'rotate(45deg) translate(4px, 4px)';
+      spans[1].style.opacity = '0';
+      spans[2].style.transform = 'rotate(-45deg) translate(4px, -4px)';
+    } else {
+      spans.forEach(s => { s.style.transform = ''; s.style.opacity = ''; });
+    }
+  });
+
+  function closeMobile() {
+    mobileOpen = false;
+    mobileNav.style.display = 'none';
+    hamburger.querySelectorAll('span').forEach(s => { s.style.transform = ''; s.style.opacity = ''; });
+  }
+
+  /* ── Project accordion ── */
+  function toggleProj(id) {
+    const item = document.getElementById(id);
+    const isOpen = item.classList.contains('open');
+
+    document.querySelectorAll('.proj-item').forEach(el => el.classList.remove('open'));
+
+    if (!isOpen) item.classList.add('open');
+  }
+
+  /* ── Counter animation ── */
+  function countUp(el, target, suffix, duration) {
+    const start = Date.now();
+    const tick = () => {
+      const elapsed = Date.now() - start;
+      const progress = Math.min(elapsed / duration, 1);
+      const ease = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.floor(ease * target) + suffix;
+      if (progress < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  let counted = false;
+  function initCounters() {
+    if (counted) return;
+    counted = true;
+    countUp(document.getElementById('c-proj'), 3, '', 1000);
+    countUp(document.getElementById('c-vuln'), 24, '', 1200);
+    countUp(document.getElementById('c-scen'), 3, '', 1000);
+  }
+
+  /* ── Scroll reveal ── */
+  const reveals = document.querySelectorAll('.reveal');
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  reveals.forEach(el => revealObserver.observe(el));
+
+  /* ── Start counters when hero-right enters view ── */
+  const heroRight = document.querySelector('.hero-right');
+  const counterObserver = new IntersectionObserver((entries) => {
+    if (entries[0].isIntersecting) initCounters();
+  }, { threshold: 0.3 });
+  if (heroRight) counterObserver.observe(heroRight);
+
+  /* ── Nav active state ── */
+  const allSections = document.querySelectorAll('section[id]');
+  const allNavLinks = document.querySelectorAll('nav a[href^="#"]');
+
+  window.addEventListener('scroll', () => {
+    let current = '';
+    allSections.forEach(sec => {
+      if (window.scrollY >= sec.offsetTop - 90) current = sec.id;
+    });
+    allNavLinks.forEach(a => {
+      const match = a.getAttribute('href') === '#' + current;
+      a.style.color = match ? 'var(--black)' : '';
+      a.style.fontWeight = match ? '600' : '';
+    });
+  }, { passive: true });
+
+  /* ── Open first project on load for demo ── */
+  window.addEventListener('load', () => {
+    setTimeout(() => initCounters(), 700);
+  });
+</script>
+
+</body>
+</html>
